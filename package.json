@@ -45,7 +45,7 @@
   },
   "devDependencies": {
     "@playwright/test": "1.65.1",
-    "@types/node": "^26.6.10",
+    "@types/node": "^26.6.11",
     "@cucumber/cucumber": "^13.3.0",
     "chai": "^6.3.0",
     "chai-as-promised": "^8.0.2",

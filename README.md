@@ -140,7 +140,7 @@ By following these steps, you should be able to install and run your application
 
 5. Run the necessary commands to install dependencies `yarn` and `yarn start:dev` to start your application.
 
-6. To run acceptance tests manually inside the Playwright container, after completing the above 5 steps, connect to the running container using: `docker exec -it playwright-run bash`. Then run the test: `yarn test:acceptance`
+6. To run the Playwright e2e tests manually inside the Playwright container, after completing the above 5 steps, connect to the running container using: `docker exec -it playwright-run bash`. Then run the tests headlessly: `CI=true yarn test:e2e`. See [e2e-tests/README.md](e2e-tests/README.md) for more details.
 
 ## Install & Run the Application locally with VS Code Dev Containers
 

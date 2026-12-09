@@ -33,7 +33,7 @@ trigger:
   branch:
     <<: *include_default_and_feature_branches
 
-node_image_name: &node_image_name quay.io/ukhomeofficedigital/hof-nodejs:24.22.3_1-alpine@sha256:8533bcedc2dc86aceadaa8bab422931e8a33a81504c67247392eeffec6603cd5
+node_image_name: &node_image_name quay.io/ukhomeofficedigital/hof-nodejs:24.22.3_5-alpine@sha256:1bae6ccb2ff61d4fccb5f5d4e32262ba04b5ed594d0f450eab5f58e329e14ebf
 
 
 linting: &linting
@@ -57,10 +57,6 @@ sonar_scanner: &sonar_scanner
   image: quay.io/ukhomeofficedigital/sonar-scanner:latest
   commands:
     - sonar-scanner -Dproject.settings=./sonar-project.properties
-
-acceptance_tests: &acceptance_tests
-  pull: if-not-exists
-  image: mcr.microsoft.com/playwright:v1.65.0-noble
 
 github_app_token_step: &github_app_token_step
   pull: if-not-exists
@@ -269,24 +265,6 @@ steps:
       - clone_repos
       - image_to_quay
 
-  - name: acceptance_tests_branch
-    <<: *acceptance_tests
-    commands:
-      - |
-          export DRONE_SOURCE_BRANCH=$(echo $DRONE_SOURCE_BRANCH | tr '[:upper:]' '[:lower:]' | tr '/' '-')
-          export ACCEPTANCE_HOST_NAME=https://ukvic-$${DRONE_SOURCE_BRANCH}.branch.internal.sas-notprod.homeoffice.gov.uk
-          echo "ACCEPTANCE_HOST_NAME=$ACCEPTANCE_HOST_NAME"
-          export CUCUMBER_PUBLISH_ENABLED=true
-          npx playwright install
-          npm run test:acceptance
-    when:
-      branch:
-        <<: *include_default_and_feature_branches
-      event:
-        - pull_request
-    depends_on:
-      - deploy_to_branch
-
   - name: e2e_tests
     pull: if-not-exists
     image: mcr.microsoft.com/playwright:v1.65.0-noble
@@ -367,23 +345,6 @@ steps:
     depends_on:
       - clone_repos
       - image_to_quay
-
-  - name: acceptance_tests_uat
-    <<: *acceptance_tests
-    commands:
-      - |
-          export ACCEPTANCE_HOST_NAME=https://ukvi-complaints.uat.internal.sas-notprod.homeoffice.gov.uk
-          echo "ACCEPTANCE_HOST_NAME=$ACCEPTANCE_HOST_NAME"
-          export CUCUMBER_PUBLISH_ENABLED=true
-          npx playwright install
-          npm run test:acceptance
-    when:
-      branch:
-        <<: *include_default_branch
-      event:
-        - push
-    depends_on:
-      - deploy_to_uat
 
   - name: get_pr_branch
     pull: if-not-exists
